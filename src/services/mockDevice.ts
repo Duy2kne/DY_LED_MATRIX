@@ -17,7 +17,7 @@ export const MOCK_INFO: LedInfo = {
   maxBars: 32,
   maxLeds: 300,
   maxTotal: 3000,
-  apSsid: 'LED-Music-ESP32',
+  name: 'LED-Music-ESP32',
 };
 
 export class MockDevice {
@@ -26,7 +26,7 @@ export class MockDevice {
     color: 'FF0040', auto: 0, autoSec: 20, buzz: 1, leds: 60, rev: 0, bars: 1, pins: 1, map: 0,
     dirm: 1, bcol: 3, bzone: 6, bblend: 60, bspan: 100, eqB: 100, eqM: 100, eqT: 100, gain: 100,
     fall: 50, bands: new Array(16).fill(0), lvL: 0, lvR: 0, beat: 0, lineSig: 0, micOk: 1,
-    ir: '-', fps: 62, heap: 152000, up: 0, ble: 1, ap: '192.168.4.1', ssid: '', sta: '', rssi: 0,
+    ir: '-', fps: 62, heap: 152000, up: 0, ble: 1, mtu: 517,
   };
   private timer: number | null = null;
   private t = 0;
@@ -62,11 +62,6 @@ export class MockDevice {
         bars, leds, pins: Number(q.get('pins')), map: Number(q.get('map')), rev: Number(q.get('first')),
       });
       this.emit(JSON.stringify({ msg: 'Đã lưu cài đặt. Thiết bị đang khởi động lại… (giả lập)', ok: 1 }));
-      return;
-    }
-    if (q.has('wifi')) {
-      this.status.ssid = q.get('ssid') ?? '';
-      this.emit(JSON.stringify({ msg: 'Đã lưu Wi-Fi. Thiết bị đang khởi động lại… (giả lập)', ok: 1 }));
       return;
     }
     const s = this.status as unknown as Record<string, unknown>;

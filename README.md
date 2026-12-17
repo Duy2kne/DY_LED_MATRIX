@@ -10,7 +10,7 @@ Trang web (React + Vite + Tailwind) điều khiển mạch ESP32 `testingled.ino
 - EQ Bass / Mid / Treble (0.00x – 3.00x) + nút đặt lại.
 - Bảng màu, màu tự chọn, chế độ màu của "Cột bass cầu vồng" (dải màu, số vùng, độ hòa).
 - Cài đặt nâng cao: số thanh, LED mỗi thanh, Thẳng/Zigzag, LED số 1 ở trên/dưới, số chân DATA (1/2/4/8).
-- Đổi Wi-Fi cho đèn, xem trạng thái (FPS, RAM, Wi-Fi, IP), console gửi lệnh thô.
+- Xem trạng thái (jack, micro, FPS, RAM, Bluetooth), console gửi lệnh thô.
 - Chế độ giả lập để thử giao diện không cần đèn: thêm `?mock=1` vào cuối địa chỉ.
 
 ## Trình duyệt hỗ trợ
@@ -23,9 +23,8 @@ Trang web (React + Vite + Tailwind) điều khiển mạch ESP32 `testingled.ino
 Trang phải chạy qua **HTTPS** (GitHub Pages đã có sẵn) hoặc `http://localhost`.
 
 ## Firmware
-- Mở `testingled.ino`, giữ `#define ENABLE_BLE 1`.
-- Arduino IDE → **Tools → Partition Scheme → "Huge APP (3MB No OTA/1MB SPIFFS)"** (bắt buộc, bản mặc định không đủ chỗ cho BLE + Wi-Fi).
-- Trang web Wi-Fi cũ của mạch vẫn dùng song song được.
+- Đèn chỉ điều khiển qua **Bluetooth** (đã bỏ Wi-Fi để Bluetooth không bị tranh sóng).
+- Arduino IDE → **Tools → Partition Scheme → "Huge APP (3MB No OTA/1MB SPIFFS)"** (nên chọn; bản mặc định gần đầy).
 
 ## Đưa lên GitHub Pages
 1. Tạo repo mới trên GitHub (ví dụ `led-music-web`).
@@ -59,7 +58,6 @@ Mở `http://localhost:5173/?mock=1` để thử không cần đèn.
 | `eqB`, `eqM`, `eqT` (0–300), `eqreset=1` | EQ |
 | `bcol`, `bzone`, `bblend`, `bspan`, `dirm`, `auto`, `autoSec`, `buzz` | Tùy chọn khác |
 | `hw=1&bars=&leds=&map=&first=&pins=` | Cài đặt nâng cao (đèn tự khởi động lại) |
-| `wifi=1&ssid=&pass=` | Đổi Wi-Fi (đèn tự khởi động lại) |
 | `reboot=1` | Khởi động lại |
 
 Đèn tự gửi trạng thái mỗi 200 ms (MTU lớn) hoặc 1 s (MTU nhỏ).

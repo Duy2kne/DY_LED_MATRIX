@@ -173,9 +173,9 @@ class LedBleService {
     this.tx = null;
     this.log('info', '1/4 Kết nối GATT…');
     const server = await withTimeout(dev.gatt!.connect(), 15000, 'kết nối GATT');
-    await sleep(300); // Windows/Android cần chút thời gian sau khi kết nối trước khi dò dịch vụ
+    await sleep(500); // Windows/Android cần chút thời gian sau khi kết nối trước khi dò dịch vụ
     this.log('info', '2/4 Tìm dịch vụ LED…');
-    const svc = await withTimeout(server.getPrimaryService(SERVICE_UUID), 10000, 'tìm dịch vụ LED');
+    const svc = await withTimeout(server.getPrimaryService(SERVICE_UUID), 15000, 'tìm dịch vụ LED');
     this.log('info', '3/4 Đọc đặc tính RX/TX…');
     const rx = await withTimeout(svc.getCharacteristic(RX_UUID), 8000, 'đọc đặc tính RX');
     const tx = await withTimeout(svc.getCharacteristic(TX_UUID), 8000, 'đọc đặc tính TX');
@@ -326,7 +326,7 @@ class LedBleService {
     this.writeChain = this.writeChain
       .then(async () => {
         if (!this.rx || this.state !== 'connected') return;
-        if (!silent) this.log('tx', `TX: ${line.startsWith('wifi=') ? 'wifi=…' : line}`);
+        if (!silent) this.log('tx', `TX: ${line}`);
         const data = new TextEncoder().encode(line);
         if (this.rx.writeValueWithResponse) await this.rx.writeValueWithResponse(data);
         else await this.rx.writeValue(data);

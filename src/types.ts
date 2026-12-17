@@ -1,4 +1,4 @@
-// Trạng thái đèn gửi qua Bluetooth (giống /api/status của web WiFi trên ESP32)
+// Trạng thái đèn gửi qua Bluetooth
 export interface LedStatus {
   power: number; // 0 / 1
   src: number; // 0 = Mặc định, 1 = Jack, 2 = Micro, 3 = Tự động
@@ -39,10 +39,7 @@ export interface LedStatus {
   heap: number;
   up: number; // giây
   ble?: number;
-  ap: string;
-  ssid: string;
-  sta: string;
-  rssi: number;
+  mtu?: number; // kích thước gói Bluetooth đã thoả thuận
 }
 
 // Danh sách tên (giống /api/info)
@@ -55,7 +52,7 @@ export interface LedInfo {
   maxBars?: number;
   maxLeds?: number;
   maxTotal?: number;
-  apSsid: string;
+  name?: string; // tên Bluetooth của đèn
 }
 
 export interface LedMessage {

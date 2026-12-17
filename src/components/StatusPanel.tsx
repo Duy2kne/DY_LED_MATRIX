@@ -17,7 +17,7 @@ export function StatusPanel({ status, info }: { status: LedStatus; info: LedInfo
     ['Jack', <><Dot ok={!!status.lineSig} />{status.lineSig ? 'Có tín hiệu' : 'Không có tín hiệu'}</>],
     ['Micro', <><Dot ok={!!status.micOk} />{status.micOk ? 'Hoạt động' : 'Lỗi / không có dữ liệu'}</>],
     ['Remote', status.ir],
-    ['Wi-Fi AP', `${info.apSsid} · ${status.ap}`],
+    ['Bluetooth', `${info.name ?? 'LED-Music-ESP32'}${status.mtu ? ` · MTU ${status.mtu}` : ''}`],
     ['Dây LED', `${status.bars} thanh × ${status.leds} LED · ${status.pins} chân · ${status.map ? 'Zigzag' : 'Straight'}`],
     ['FPS LED', status.fps],
     ['RAM trống', `${(status.heap / 1024).toFixed(1)} KB`],

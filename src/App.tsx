@@ -8,7 +8,6 @@ import { AudioPanel } from './components/AudioPanel';
 import { EffectsPanel, SourcePanel } from './components/EffectsPanel';
 import { ColorPanel, ControlsPanel, EqPanel } from './components/ControlsPanel';
 import { HardwarePanel } from './components/HardwarePanel';
-import { WifiPanel } from './components/WifiPanel';
 import { StatusPanel } from './components/StatusPanel';
 import { LiveConsole } from './components/LiveConsole';
 
@@ -123,7 +122,6 @@ export default function App() {
           <ControlsPanel num={num} set={set} />
           <EqPanel num={num} set={set} />
           <HardwarePanel info={info} status={status} onSave={(l) => bleService.send(l)} />
-          <WifiPanel status={status} onSave={(l) => bleService.send(l)} />
           <StatusPanel status={status} info={info} />
           <LiveConsole logs={logs} onSend={(l) => bleService.send(l)} />
         </div>
