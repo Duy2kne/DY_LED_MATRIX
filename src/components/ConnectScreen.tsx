@@ -1,19 +1,39 @@
-import { AlertTriangle, Bluetooth, Loader2, Smartphone, Sparkles } from 'lucide-react';
-import type { ConnState } from '../types';
+import { AlertTriangle, Bluetooth, Loader2, Smartphone, Sparkles, X } from 'lucide-react';
+import type { ConnState, LogEntry } from '../types';
 import { Button } from './ui';
 
 const isIos = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+/** Vài dòng nhật ký gần nhất, để biết đang kẹt ở bước nào. */
+export function MiniLog({ logs }: { logs: LogEntry[] }) {
+  const last = logs.slice(-8);
+  if (!last.length) return null;
+  return (
+    <div className="mt-5 w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-left font-mono text-xs leading-5">
+      {last.map((l) => (
+        <div key={l.id} className={l.type === 'error' ? 'text-rose-400' : l.type === 'rx' ? 'text-emerald-400' : 'text-zinc-400'}>
+          <span className="text-zinc-600">{l.time} </span>
+          {l.text}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function ConnectScreen({
   conn,
   error,
   supported,
+  logs,
   onConnect,
+  onCancel,
 }: {
   conn: ConnState;
   error: string;
   supported: boolean;
+  logs: LogEntry[];
   onConnect: () => void;
+  onCancel: () => void;
 }) {
   const busy = conn === 'scanning' || conn === 'connecting';
   const secure = typeof window === 'undefined' || window.isSecureContext;
@@ -40,6 +60,12 @@ export function ConnectScreen({
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bluetooth className="h-5 w-5" />}
         {conn === 'scanning' ? 'Đang tìm đèn…' : conn === 'connecting' ? 'Đang kết nối…' : 'Kết nối đèn'}
       </Button>
+      {conn === 'connecting' && (
+        <button onClick={onCancel} className="mt-3 inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white">
+          <X className="h-4 w-4" />
+          Huỷ
+        </button>
+      )}
 
       {error && (
         <div className="mt-5 flex w-full items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-left text-sm text-rose-200">
@@ -47,6 +73,8 @@ export function ConnectScreen({
           {error}
         </div>
       )}
+
+      {(busy || error) && <MiniLog logs={logs} />}
 
       {!secure && (
         <div className="mt-5 w-full rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-left text-sm text-amber-100">

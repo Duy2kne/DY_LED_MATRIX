@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import type { ConnState, LedInfo, LedMessage, LedStatus, LogEntry } from './types';
 import { bleService } from './services/bleService';
-import { ConnectScreen } from './components/ConnectScreen';
+import { ConnectScreen, MiniLog } from './components/ConnectScreen';
 import { Header } from './components/Header';
 import { AudioPanel } from './components/AudioPanel';
 import { EffectsPanel, SourcePanel } from './components/EffectsPanel';
@@ -66,12 +66,23 @@ export default function App() {
   if (!ready) {
     const waiting = conn === 'connected';
     return waiting ? (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-zinc-400">
+      <div className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-3 px-5 text-zinc-400">
         <Loader2 className="h-8 w-8 animate-spin text-sky-400" />
         Đang đọc trạng thái đèn…
+        <MiniLog logs={logs} />
+        <button onClick={() => bleService.disconnect()} className="mt-2 text-sm text-zinc-400 underline hover:text-white">
+          Huỷ
+        </button>
       </div>
     ) : (
-      <ConnectScreen conn={conn} error={error} supported={bleService.supported} onConnect={() => bleService.connect()} />
+      <ConnectScreen
+        conn={conn}
+        error={error}
+        supported={bleService.supported}
+        logs={logs}
+        onConnect={() => bleService.connect()}
+        onCancel={() => bleService.disconnect()}
+      />
     );
   }
 
