@@ -67,13 +67,33 @@ export function ColorPanel({
   num,
   set,
   color,
+  color2,
 }: {
   info: LedInfo;
   num: Num;
   set: Set;
   color: string;
+  color2: string;
 }) {
   const bcol = num('bcol');
+  const duo = num('duo');
+  const pick = (label: string, key: 'color' | 'col2', value: string, disabled = false) => (
+    <label className={`my-2.5 flex items-center gap-3 ${disabled ? 'opacity-40' : ''}`}>
+      <span className="w-28 shrink-0 text-sm text-zinc-400">{label}</span>
+      <input
+        type="color"
+        value={`#${value}`}
+        disabled={disabled}
+        onChange={(e) => set(key, e.target.value.slice(1).toUpperCase())}
+        className="h-9 w-16 cursor-pointer rounded-lg border border-zinc-700 bg-zinc-950"
+      />
+      <span className="font-mono text-xs text-zinc-500">#{value}</span>
+    </label>
+  );
+  const swap = () => {
+    set('color', color2);
+    set('col2', color);
+  };
   return (
     <Card title="Màu sắc" icon={<Palette className="h-4 w-4" />}>
       <Select
@@ -82,16 +102,48 @@ export function ColorPanel({
         options={info.pals.map((n, i) => ({ value: i, label: n }))}
         onChange={(v) => set('pal', Number(v))}
       />
-      <label className="my-2.5 flex items-center gap-3">
-        <span className="w-28 shrink-0 text-sm text-zinc-400">Màu riêng</span>
-        <input
-          type="color"
-          value={`#${color}`}
-          onChange={(e) => set('color', e.target.value.slice(1).toUpperCase())}
-          className="h-9 w-16 cursor-pointer rounded-lg border border-zinc-700 bg-zinc-950"
+      {pick('Màu 1 (riêng)', 'color', color)}
+
+      <div className="mt-4 border-t border-zinc-800 pt-3">
+        <p className="mb-1 text-sm text-zinc-300">Hiệu ứng 2 màu (xen kẽ, sóng, đuổi…)</p>
+        <Select
+          label="Lấy màu từ"
+          value={duo}
+          options={[
+            { value: 0, label: 'Màu 1 + Màu 2' },
+            { value: 1, label: 'Tự đổi theo bảng màu' },
+          ]}
+          onChange={(v) => set('duo', Number(v))}
         />
-        <span className="font-mono text-xs text-zinc-500">#{color}</span>
-      </label>
+        {pick('Màu 2', 'col2', color2, duo === 1)}
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {[
+            ['FF0000', '0000FF', 'Đỏ – Xanh'],
+            ['FF0040', 'FFFFFF', 'Hồng – Trắng'],
+            ['00FF40', 'FF00C0', 'Lá – Tím'],
+            ['FF8000', '00C0FF', 'Cam – Ngọc'],
+            ['FFD000', '8000FF', 'Vàng – Tím'],
+          ].map(([a, b, n]) => (
+            <button
+              key={n}
+              onClick={() => {
+                set('duo', 0);
+                set('color', a);
+                set('col2', b);
+              }}
+              className="flex items-center gap-1 rounded-lg border border-zinc-700 px-2 py-1 text-xs text-zinc-300 hover:border-zinc-500"
+            >
+              <span className="h-3 w-3 rounded-sm" style={{ background: `#${a}` }} />
+              <span className="h-3 w-3 rounded-sm" style={{ background: `#${b}` }} />
+              {n}
+            </button>
+          ))}
+          <button onClick={swap} className="rounded-lg border border-zinc-700 px-2 py-1 text-xs text-zinc-300 hover:border-zinc-500">
+            ⇄ Đổi chỗ
+          </button>
+        </div>
+        <Slider label="LED mỗi khúc" value={num('seg') || 5} min={1} max={30} onChange={(v) => set('seg', v)} />
+      </div>
 
       <div className="mt-4 border-t border-zinc-800 pt-3">
         <p className="mb-1 text-sm text-zinc-300">Cột bass cầu vồng</p>

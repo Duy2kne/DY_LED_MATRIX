@@ -23,6 +23,9 @@ export interface LedStatus {
   bzone: number; // số màu cột 2..12
   bblend: number; // chuyển màu 0..100
   bspan: number; // dải màu 10..200
+  col2?: string; // Màu 2 "RRGGBB" (hiệu ứng 2 màu)
+  duo?: number; // 0 = Màu 1 + Màu 2, 1 = tự đổi theo bảng màu
+  seg?: number; // số LED mỗi khúc xen kẽ 1..30
   eqB: number; // Bass x100 (0..300)
   eqM: number; // Mid x100
   eqT: number; // Treble x100

@@ -56,6 +56,7 @@ Mở `http://localhost:5173/?mock=1` để thử không cần đèn.
 | `power=0/1`, `src=0..3`, `meff=n`, `ieff=n` | Nguồn, nguồn âm, hiệu ứng |
 | `bright`, `speed`, `sens`, `gain`, `fall`, `pal`, `color=RRGGBB` | Điều chỉnh |
 | `eqB`, `eqM`, `eqT` (0–300), `eqreset=1` | EQ |
+| `col2=RRGGBB`, `duo=0/1`, `seg=1..30` | Hiệu ứng 2 màu: Màu 2, lấy màu từ bảng màu, số LED mỗi khúc |
 | `bcol`, `bzone`, `bblend`, `bspan`, `dirm`, `auto`, `autoSec`, `buzz` | Tùy chọn khác |
 | `hw=1&bars=&leds=&map=&first=&pins=` | Cài đặt nâng cao (đèn tự khởi động lại) |
 | `reboot=1` | Khởi động lại |

@@ -7,10 +7,15 @@ export const MOCK_INFO: LedInfo = {
     'VU Stereo', 'Phổ 8 dải', 'Chớp theo nhịp', 'Lan từ giữa', 'Nhịp Bass', 'Dòng chảy',
     'Cầu vồng nhạc', 'Pháo hoa', 'Cột bass cầu vồng', 'Phổ đa sắc', 'Phổ đỉnh trắng',
     'Cột đơn sắc', 'VU xanh-vàng-đỏ',
+    'Xen kẽ 2 màu theo nhịp', 'Cột 2 màu', 'Lan từ giữa 2 màu', 'Bass dưới + Treble trên',
+    'Mưa theo nhạc', 'Gợn sóng theo nhịp', 'Sóng nhạc chạy', 'Lấp lánh theo nhạc',
   ],
   iEff: [
     'Cầu vồng chạy', 'Sóng lệch dải', 'Quét màu', 'Đuổi nhau', 'Thở', 'Sao băng',
     'Lấp lánh', 'Lửa', 'Màu tĩnh', 'Tung hứng', 'Kim cương cầu vồng',
+    'Xen kẽ 2 màu chạy', 'Xen kẽ 2 màu đảo', 'Đèn cảnh sát', 'Chuyển 2 màu', 'Sóng 2 màu',
+    'Đuổi 2 màu', 'Mắt quét', 'Mưa rơi', 'Đom đóm', 'Plasma',
+    'Xếp chồng', 'Nhịp tim', 'Cầu vồng lấp lánh', 'Hai đầu gặp nhau', 'Chớp xen kẽ 2 màu',
   ],
   pals: ['Cầu vồng', 'Party', 'Đại dương', 'Dung nham', 'Rừng', 'Mây', 'Lửa', 'Màu tự chọn'],
   pins: [16, 17, 18, 19, 21, 22, 23, 25],
@@ -24,7 +29,7 @@ export class MockDevice {
   private status: LedStatus = {
     power: 1, src: 2, act: 2, meff: 8, ieff: 0, bright: 120, speed: 50, sens: 60, pal: 0,
     color: 'FF0040', auto: 0, autoSec: 20, buzz: 1, leds: 60, rev: 0, bars: 1, pins: 1, map: 0,
-    dirm: 1, bcol: 3, bzone: 6, bblend: 60, bspan: 100, eqB: 100, eqM: 100, eqT: 100, gain: 100,
+    dirm: 1, bcol: 3, bzone: 6, bblend: 60, bspan: 100, col2: '0040FF', duo: 0, seg: 5, eqB: 100, eqM: 100, eqT: 100, gain: 100,
     fall: 50, bands: new Array(16).fill(0), lvL: 0, lvR: 0, beat: 0, lineSig: 0, micOk: 1,
     ir: '-', fps: 62, heap: 152000, up: 0, ble: 1, mtu: 517,
   };
@@ -66,7 +71,7 @@ export class MockDevice {
     }
     const s = this.status as unknown as Record<string, unknown>;
     q.forEach((v, k) => {
-      if (k === 'color') s.color = v.replace('#', '').toUpperCase();
+      if (k === 'color' || k === 'col2') s[k] = v.replace('#', '').toUpperCase();
       else if (k === 'eqreset') Object.assign(this.status, { eqB: 100, eqM: 100, eqT: 100 });
       else if (k in s && typeof s[k] === 'number') s[k] = Number(v);
     });

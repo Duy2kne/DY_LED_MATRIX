@@ -57,8 +57,12 @@ export default function App() {
     force((x) => x + 1);
   }, []);
 
-  const colorOv = overrides.current.get('color');
-  const color = colorOv && Date.now() - colorOv.t < HOLD_MS ? String(colorOv.v) : status?.color ?? 'FF0040';
+  const str = (k: 'color' | 'col2', def: string) => {
+    const o = overrides.current.get(k);
+    return o && Date.now() - o.t < HOLD_MS ? String(o.v) : status?.[k] ?? def;
+  };
+  const color = str('color', 'FF0040');
+  const color2 = str('col2', '0040FF');
 
   const ready = (conn === 'connected' || conn === 'reconnecting') && status && info;
 
@@ -116,7 +120,7 @@ export default function App() {
             selected={music ? num('meff') : num('ieff')}
             onSelect={(v) => set(music ? 'meff' : 'ieff', v)}
           />
-          <ColorPanel info={info} num={num} set={set} color={color} />
+          <ColorPanel info={info} num={num} set={set} color={color} color2={color2} />
         </div>
         <div className="space-y-4">
           <ControlsPanel num={num} set={set} />
