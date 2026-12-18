@@ -1,4 +1,4 @@
-# LED Music Web — điều khiển đèn LED nháy theo nhạc qua Bluetooth
+# DY LED Matrix — điều khiển đèn LED nháy theo nhạc qua Bluetooth
 
 Trang web (React + Vite + Tailwind) điều khiển mạch ESP32 `testingled.ino` bằng **Web Bluetooth** — không cần cài app, mở trình duyệt là dùng.
 
@@ -11,7 +11,8 @@ Trang web (React + Vite + Tailwind) điều khiển mạch ESP32 `testingled.ino
 - Bảng màu, màu tự chọn, chế độ màu của "Cột bass cầu vồng" (dải màu, số vùng, độ hòa).
 - Cài đặt nâng cao: số thanh, LED mỗi thanh, Thẳng/Zigzag, LED số 1 ở trên/dưới, số chân DATA (1/2/4/8).
 - Xem trạng thái (jack, micro, FPS, RAM, Bluetooth), console gửi lệnh thô.
-- Chế độ giả lập để thử giao diện không cần đèn: thêm `?mock=1` vào cuối địa chỉ.
+- Hình mô phỏng dây đèn và hình xem trước cho từng hiệu ứng (gần đúng với đèn thật).
+- Dùng thử không cần đèn: bấm nút **Dùng thử không cần đèn**, hoặc thêm `?demo=1` vào cuối địa chỉ.
 
 ## Trình duyệt hỗ trợ
 | Thiết bị | Trình duyệt |
@@ -27,13 +28,13 @@ Trang phải chạy qua **HTTPS** (GitHub Pages đã có sẵn) hoặc `http://l
 - Arduino IDE → **Tools → Partition Scheme → "Huge APP (3MB No OTA/1MB SPIFFS)"** (nên chọn; bản mặc định gần đầy).
 
 ## Đưa lên GitHub Pages
-1. Tạo repo mới trên GitHub (ví dụ `led-music-web`).
+1. Tạo repo mới trên GitHub (ví dụ `DY_LED_MATRIX`).
 2. Đưa **toàn bộ nội dung thư mục này** lên repo (kể cả thư mục ẩn `.github`):
-   - Có git: `git init` → `git add .` → `git commit -m "init"` → `git branch -M main` → `git remote add origin https://github.com/<tên>/led-music-web.git` → `git push -u origin main`.
+   - Có git: `git init` → `git add .` → `git commit -m "init"` → `git branch -M main` → `git remote add origin https://github.com/<tên>/DY_LED_MATRIX.git` → `git push -u origin main`.
    - Không có git: dùng **GitHub Desktop**, hoặc trên web chọn *Add file → Upload files* và kéo thả cả thư mục (lưu ý phải có file `.github/workflows/deploy.yml`; nếu kéo thả bị thiếu thì tạo file đó bằng *Add file → Create new file* rồi dán nội dung vào).
    - **Không** đưa thư mục `node_modules` / `dist` lên.
 3. Repo → **Settings → Pages → Build and deployment → Source: "GitHub Actions"**.
-4. Vào tab **Actions** đợi workflow chạy xong (≈1 phút). Trang sẽ ở: `https://<tên>.github.io/led-music-web/`
+4. Vào tab **Actions** đợi workflow chạy xong (≈1 phút). Trang sẽ ở: `https://<tên>.github.io/DY_LED_MATRIX/`
 
 Mỗi lần push lên nhánh `main` trang sẽ tự build lại.
 
@@ -43,7 +44,7 @@ Cần Node.js 20+:
 npm install
 npm run dev
 ```
-Mở `http://localhost:5173/?mock=1` để thử không cần đèn.
+Mở `http://localhost:3000/?demo=1` để thử không cần đèn.
 
 ## Giao thức BLE (cho ai muốn tự viết app)
 - Service: `7a1e0001-3c4d-4b8e-9f10-6c3a2b1d0e01`

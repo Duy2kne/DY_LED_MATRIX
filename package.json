@@ -1,5 +1,5 @@
 {
-  "name": "led-music-web",
+  "name": "dy-led-matrix",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,6 +10,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.0",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"

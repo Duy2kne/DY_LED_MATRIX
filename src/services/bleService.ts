@@ -63,15 +63,32 @@ class LedBleService {
   }
 
   get supported() {
-    return this.isMock || (typeof navigator !== 'undefined' && !!navigator.bluetooth);
+    return typeof navigator !== 'undefined' && !!navigator.bluetooth;
   }
 
   get deviceName() {
-    return this.isMock ? 'LED-Music-ESP32 (giả lập)' : this.device?.name ?? '';
+    return this.isMock ? 'Đèn ảo' : this.device?.name ?? '';
   }
 
-  enableMock() {
-    if (!this.mock) this.mock = new MockDevice((json) => this.handleLine(json));
+  /** Dùng thử không cần đèn: vào thẳng bảng điều khiển với 1 đèn ảo. */
+  startDemo() {
+    if (this.mock || (this.state !== 'idle' && this.state !== 'error')) return;
+    const m: MockDevice = new MockDevice((json) => {
+      if (this.mock === m) this.handleLine(json); // bỏ gói đến muộn sau khi đã thoát dùng thử
+    });
+    this.mock = m;
+    this.log('info', 'Dùng thử với đèn ảo.');
+    this.setState('connected');
+    m.start();
+    this.send('get=info');
+    this.send('get=status');
+  }
+
+  private stopDemo() {
+    this.mock?.stop();
+    this.mock = null;
+    this.pending.clear();
+    this.setState('idle');
   }
 
   private setState(s: ConnState, err?: string) {
@@ -91,16 +108,7 @@ class LedBleService {
 
   // ---------- Kết nối ----------
   async connect() {
-    if (this.mock) {
-      this.setState('connecting');
-      this.log('info', 'Chế độ giả lập: kết nối đèn ảo.');
-      await new Promise((r) => setTimeout(r, 400));
-      this.mock.start();
-      this.setState('connected');
-      this.send('get=info');
-      this.send('get=status');
-      return;
-    }
+    if (this.mock) this.stopDemo();
     if (!navigator.bluetooth) {
       this.setState('error', 'Trình duyệt này không hỗ trợ Web Bluetooth. Hãy dùng Chrome/Edge (máy tính, Android) hoặc Bluefy (iPhone).');
       return;
@@ -232,8 +240,7 @@ class LedBleService {
     this.userDisconnect = true;
     this.stopHandshake();
     if (this.mock) {
-      this.mock.stop();
-      this.setState('idle');
+      this.stopDemo();
       return;
     }
     try {

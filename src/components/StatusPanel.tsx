@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Gauge } from 'lucide-react';
 import type { LedInfo, LedStatus } from '../types';
 import { Card } from './ui';
 
@@ -9,7 +8,7 @@ function fmtUp(s: number) {
 }
 
 function Dot({ ok }: { ok: boolean }) {
-  return <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-500'}`} />;
+  return <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${ok ? 'bg-good' : 'bg-bad'}`} />;
 }
 
 export function StatusPanel({ status, info }: { status: LedStatus; info: LedInfo }) {
@@ -24,12 +23,12 @@ export function StatusPanel({ status, info }: { status: LedStatus; info: LedInfo
     ['Thời gian chạy', fmtUp(status.up)],
   ];
   return (
-    <Card title="Trạng thái" icon={<Gauge className="h-4 w-4" />}>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+    <Card title="Tình trạng đèn">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="text-zinc-500">{k}</dt>
-            <dd className="text-zinc-200">{v}</dd>
+            <dt className="text-soft">{k}</dt>
+            <dd className="min-w-0 break-words text-right">{v}</dd>
           </div>
         ))}
       </dl>

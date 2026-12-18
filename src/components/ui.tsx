@@ -1,41 +1,23 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
-export function Card({
-  title,
-  icon,
-  right,
-  children,
-  className = '',
-}: {
-  title: string;
-  icon?: ReactNode;
-  right?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
+export function Card({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <section className={`rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-lg shadow-black/20 ${className}`}>
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">
-          {icon}
-          {title}
-        </h2>
+    <section className="rounded-2xl bg-panel p-4 sm:p-5">
+      <header className="mb-4 flex min-h-8 items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">{title}</h2>
         {right}
       </header>
-      {children}
+      <div className="space-y-4">{children}</div>
     </section>
   );
 }
 
+export function Hint({ children }: { children: ReactNode }) {
+  return <p className="max-w-prose text-[13px] leading-relaxed text-soft">{children}</p>;
+}
+
 export function Slider({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  onChange,
-  format,
-  disabled,
+  label, value, min, max, step = 1, onChange, format, hint,
 }: {
   label: string;
   value: number;
@@ -44,55 +26,79 @@ export function Slider({
   step?: number;
   onChange: (v: number) => void;
   format?: (v: number) => string;
-  disabled?: boolean;
+  hint?: string;
 }) {
+  const fill = `${((Math.max(min, Math.min(max, value)) - min) / (max - min)) * 100}%`;
   return (
-    <label className={`my-2.5 flex items-center gap-3 ${disabled ? 'opacity-40' : ''}`}>
-      <span className="w-28 shrink-0 text-sm text-zinc-400">{label}</span>
+    <label className="block">
+      <span className="flex items-baseline justify-between gap-3 text-sm">
+        <span>{label}</span>
+        <span className="font-semibold tabular-nums">{format ? format(value) : value}</span>
+      </span>
       <input
         type="range"
-        className="h-2 flex-1 cursor-pointer accent-sky-500"
+        className="slider"
+        style={{ '--fill': fill } as CSSProperties}
         min={min}
         max={max}
         step={step}
         value={value}
-        disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
       />
-      <span className="w-14 shrink-0 text-right text-sm tabular-nums text-zinc-200">
-        {format ? format(value) : value}
-      </span>
+      {hint && <span className="block text-[13px] leading-snug text-soft">{hint}</span>}
     </label>
   );
 }
 
-export function Check({
-  label,
-  checked,
-  onChange,
+export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm"
+    >
+      {label}
+      <span className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors ${checked ? 'bg-coral' : 'bg-edge'}`}>
+        <span className={`h-5 w-5 rounded-full bg-ink transition-transform ${checked ? 'translate-x-5' : ''}`} />
+      </span>
+    </button>
+  );
+}
+
+/** Nhóm nút chọn 1 (hoặc nhiều) mục nằm ngang */
+export function Segmented({
+  label, options, isOn, onPick,
 }: {
-  label: ReactNode;
-  checked: boolean;
-  onChange: (v: boolean) => void;
+  label: string;
+  options: { value: number; label: string }[];
+  isOn: (v: number) => boolean;
+  onPick: (v: number) => void;
 }) {
   return (
-    <label className="my-1.5 flex cursor-pointer items-center gap-2.5 text-sm text-zinc-200">
-      <input
-        type="checkbox"
-        className="h-4 w-4 cursor-pointer accent-sky-500"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      {label}
-    </label>
+    <div role="group" aria-label={label} className="flex gap-1 rounded-xl bg-night p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={isOn(o.value)}
+          onClick={() => onPick(o.value)}
+          className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-medium transition-colors ${
+            isOn(o.value) ? 'bg-edge text-ink' : 'text-soft hover:text-ink'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
+const FIELD = 'min-h-11 w-full min-w-0 rounded-xl border border-edge bg-night px-3 text-sm text-ink';
+
 export function Select({
-  label,
-  value,
-  options,
-  onChange,
+  label, value, options, onChange,
 }: {
   label: string;
   value: number | string;
@@ -100,13 +106,9 @@ export function Select({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="my-2.5 flex items-center gap-3">
-      <span className="w-28 shrink-0 text-sm text-zinc-400">{label}</span>
-      <select
-        className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-sm text-zinc-100 outline-none focus:border-sky-500"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
+    <label className="block space-y-1.5 text-sm">
+      <span>{label}</span>
+      <select className={FIELD} value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -117,68 +119,56 @@ export function Select({
   );
 }
 
-export function Button({
-  children,
-  onClick,
-  variant = 'default',
-  className = '',
-  disabled,
-  title,
-}: {
-  children: ReactNode;
-  onClick?: () => void;
-  variant?: 'default' | 'primary' | 'success' | 'danger' | 'selected';
-  className?: string;
-  disabled?: boolean;
-  title?: string;
-}) {
-  const styles: Record<string, string> = {
-    default: 'border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700',
-    primary: 'border-sky-500 bg-sky-500 text-white hover:bg-sky-400',
-    success: 'border-emerald-500 bg-emerald-500 text-emerald-950 hover:bg-emerald-400',
-    danger: 'border-rose-500/60 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
-    selected: 'border-sky-500 bg-sky-500/90 text-white',
-  };
-  return (
-    <button
-      type="button"
-      title={title}
-      disabled={disabled}
-      onClick={onClick}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${styles[variant]} ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
+/** Ô số: cho gõ tự do, chỉ nhận giá trị khi rời ô hoặc nhấn Enter */
 export function NumberInput({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-  suffix,
+  label, value, min, max, onChange,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
   onChange: (v: number) => void;
-  suffix?: string;
 }) {
   return (
-    <label className="my-2.5 flex items-center gap-3">
-      <span className="w-28 shrink-0 text-sm text-zinc-400">{label}</span>
+    <label className="block min-w-0 flex-1 space-y-1.5 text-sm">
+      <span>{label}</span>
       <input
+        key={value}
         type="number"
+        inputMode="numeric"
         min={min}
         max={max}
-        value={Number.isFinite(value) ? value : ''}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-28 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-sm text-zinc-100 outline-none focus:border-sky-500"
+        defaultValue={value}
+        onBlur={(e) => {
+          const v = Math.max(min, Math.min(max, Math.round(Number(e.target.value)) || min));
+          e.target.value = String(v);
+          if (v !== value) onChange(v);
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        className={FIELD}
       />
-      {suffix && <span className="text-sm text-zinc-500">{suffix}</span>}
     </label>
+  );
+}
+
+export function Button({
+  children, onClick, variant = 'default', className = '', disabled,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  variant?: 'default' | 'primary';
+  className?: string;
+  disabled?: boolean;
+}) {
+  const look = variant === 'primary' ? 'bg-coral text-coral-ink hover:brightness-110' : 'bg-raised text-ink hover:bg-edge';
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${look} ${className || 'min-h-11'}`}
+    >
+      {children}
+    </button>
   );
 }

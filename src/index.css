@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
+/* Nền mận tối để màu LED nổi lên; màu cam san hô chỉ dùng cho thứ đang được chọn */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --color-night: #14111c;
+  --color-panel: #1e1a29;
+  --color-raised: #2a2538;
+  --color-edge: #393249;
+  --color-ink: #f5f1f8;
+  --color-soft: #b5adc4;
+  --color-coral: #ff8562;
+  --color-coral-ink: #2b0f07;
+  --color-good: #7fd8a4;
+  --color-bad: #ff8f9c;
+}
+
 :root {
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 body {
   margin: 0;
-  background: #09090b;
-  color: #f4f4f5;
+  background: var(--color-night);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
 
-input[type='range'] {
+button:not(:disabled),
+select,
+summary,
+input[type='color'] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
+/* Thanh trượt: phần đã kéo tô màu, nút kéo đủ lớn cho ngón tay */
+.slider {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
   touch-action: pan-y;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--color-coral) var(--fill), var(--color-edge) var(--fill));
+}
+.slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--color-coral) var(--fill), var(--color-edge) var(--fill));
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-ink);
 }
 
 input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 3px;
+  padding: 0;
 }
-
 input[type='color']::-webkit-color-swatch {
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

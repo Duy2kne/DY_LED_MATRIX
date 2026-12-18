@@ -1,6 +1,7 @@
+import { fakeAudio } from '../lib/effects';
 import type { LedInfo, LedStatus } from '../types';
 
-// Đèn ảo để thử giao diện không cần phần cứng: mở web với ?mock=1
+// Đèn ảo để thử giao diện không cần phần cứng: nút "Dùng thử" hoặc mở web với ?demo=1
 export const MOCK_INFO: LedInfo = {
   src: ['Mặc định', 'Jack Line-in', 'Micro', 'Tự động'],
   mEff: [
@@ -25,6 +26,8 @@ export const MOCK_INFO: LedInfo = {
   name: 'LED-Music-ESP32',
 };
 
+const TICK_MS = 100;
+
 export class MockDevice {
   private status: LedStatus = {
     power: 1, src: 2, act: 2, meff: 8, ieff: 0, bright: 120, speed: 50, sens: 60, pal: 0,
@@ -35,6 +38,7 @@ export class MockDevice {
   };
   private timer: number | null = null;
   private t = 0;
+  private lastCycle = 0;
 
   constructor(
     private emit: (json: string) => void,
@@ -42,7 +46,7 @@ export class MockDevice {
 
   start() {
     this.stop();
-    this.timer = window.setInterval(() => this.tick(), 200);
+    this.timer = window.setInterval(() => this.tick(), TICK_MS);
   }
 
   stop() {
@@ -66,7 +70,13 @@ export class MockDevice {
       Object.assign(this.status, {
         bars, leds, pins: Number(q.get('pins')), map: Number(q.get('map')), rev: Number(q.get('first')),
       });
-      this.emit(JSON.stringify({ msg: 'Đã lưu cài đặt. Thiết bị đang khởi động lại… (giả lập)', ok: 1 }));
+      this.emit(JSON.stringify({ msg: 'Đã lưu cài đặt. Thiết bị đang khởi động lại… (đèn ảo)', ok: 1 }));
+      return;
+    }
+    if (q.has('reboot')) {
+      this.t = 0;
+      this.lastCycle = 0;
+      this.emit(JSON.stringify({ msg: 'Thiết bị đang khởi động lại… (đèn ảo)', ok: 1 }));
       return;
     }
     const s = this.status as unknown as Record<string, unknown>;
@@ -79,21 +89,28 @@ export class MockDevice {
   }
 
   private tick() {
-    this.t += 0.2;
+    this.t += TICK_MS / 1000;
     const st = this.status;
     st.up = Math.floor(this.t);
-    const music = st.power && st.src !== 0;
-    st.act = music ? 2 : 0;
-    const beatOn = Math.sin(this.t * 6.5) > 0.6;
-    st.bands = st.bands.map((old, i) => {
-      if (!music) return Math.round(old * 0.6);
-      const base = (i < 4 ? 70 : 45 - i * 1.5) * (beatOn && i < 4 ? 1.3 : 0.8);
-      const v = Math.max(0, Math.min(100, base + (Math.random() - 0.5) * 40));
-      return Math.round(Math.max(v, old * 0.75));
-    });
-    st.lvL = music ? Math.round(30 + Math.random() * 60) : 0;
-    st.lvR = music ? Math.round(30 + Math.random() * 60) : 0;
-    if (music && beatOn) st.beat++;
+    const music = !!st.power && st.src !== 0;
+    st.act = !music ? 0 : st.src === 1 ? 1 : 2;
+    st.lineSig = st.act === 1 ? 1 : 0;
+
+    if (!st.auto) this.lastCycle = this.t;
+    else if (this.t - this.lastCycle >= st.autoSec) {
+      this.lastCycle = this.t;
+      if (st.src !== 0) st.meff = (st.meff + 1) % MOCK_INFO.mEff.length;
+      else st.ieff = (st.ieff + 1) % MOCK_INFO.iEff.length;
+    }
+
+    // Nhạc giả chịu ảnh hưởng của Khuếch đại và Bass/Mid/Treble như đèn thật
+    const a = fakeAudio(this.t);
+    const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
+    const gain = st.gain / 100;
+    st.bands = a.bands.map((v, i) => (music ? pct(v * gain * ((i < 4 ? st.eqB : i < 11 ? st.eqM : st.eqT) / 100)) : 0));
+    st.lvL = music ? pct(a.left * gain) : 0;
+    st.lvR = music ? pct(a.right * gain) : 0;
+    if (music) st.beat = a.beatN;
     this.emit(JSON.stringify(st));
   }
 }

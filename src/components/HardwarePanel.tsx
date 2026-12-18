@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Cpu, Save } from 'lucide-react';
 import type { LedInfo, LedStatus } from '../types';
-import { Button, Card, NumberInput, Select } from './ui';
+import { Button, Card, NumberInput, Segmented, Select } from './ui';
 
 interface Hw {
   bars: number;
@@ -43,41 +42,44 @@ export function HardwarePanel({
 
   const pinOptions = [1, 2, 4, 8].map((n) => ({
     value: n,
-    label: `${n} chân – GPIO${info.pins.slice(0, n).join(', GPIO')}`,
+    label: `${n} chân: GPIO${info.pins.slice(0, n).join(', GPIO')}`,
   }));
 
   return (
-    <Card title="Cài đặt nâng cao (dây LED)" icon={<Cpu className="h-4 w-4" />}>
-      <NumberInput label="Số thanh" value={hw.bars} min={1} max={info.maxBars ?? 32} onChange={(v) => setHw({ ...hw, bars: Math.max(1, Math.min(info.maxBars ?? 32, v || 1)) })} />
-      <NumberInput label="LED mỗi thanh" value={hw.leds} min={1} max={info.maxLeds ?? 300} onChange={(v) => setHw({ ...hw, leds: Math.max(1, Math.min(info.maxLeds ?? 300, v || 1)) })} />
+    <Card title="Dây LED">
+      <div className="flex gap-3">
+        <NumberInput label="Số thanh" value={hw.bars} min={1} max={info.maxBars ?? 32} onChange={(v) => setHw({ ...hw, bars: v })} />
+        <NumberInput label="LED mỗi thanh" value={hw.leds} min={1} max={info.maxLeds ?? 300} onChange={(v) => setHw({ ...hw, leds: v })} />
+      </div>
       <Select
-        label="Mapping"
+        label="Cách nối các thanh"
         value={hw.map}
         options={[
-          { value: 0, label: 'Straight – thanh nào cũng bắt đầu cùng một đầu' },
-          { value: 1, label: 'Zigzag – thanh sau chạy ngược thanh trước' },
+          { value: 0, label: 'Straight: thanh nào cũng bắt đầu cùng một đầu' },
+          { value: 1, label: 'Zigzag: thanh sau chạy ngược thanh trước' },
         ]}
         onChange={(v) => setHw({ ...hw, map: Number(v) })}
       />
-      <Select
-        label="LED số 1 nằm"
-        value={hw.first}
-        options={[
-          { value: 0, label: 'Phía dưới' },
-          { value: 1, label: 'Phía trên' },
-        ]}
-        onChange={(v) => setHw({ ...hw, first: Number(v) })}
-      />
+      <div className="space-y-1.5">
+        <p className="text-sm">LED số 1 nằm ở</p>
+        <Segmented
+          label="Vị trí LED số 1"
+          options={[
+            { value: 0, label: 'Phía dưới' },
+            { value: 1, label: 'Phía trên' },
+          ]}
+          isOn={(v) => v === hw.first}
+          onPick={(v) => setHw({ ...hw, first: v })}
+        />
+      </div>
       <Select label="Số chân DATA" value={hw.pins} options={pinOptions} onChange={(v) => setHw({ ...hw, pins: Number(v) })} />
-
-      <p className={`mt-2 text-xs ${tooMany ? 'text-rose-300' : 'text-zinc-500'}`}>
-        Mỗi chân nối tiếp {bpp} thanh (tối đa {bpp * hw.leds} LED). Tổng {total} LED.
+      <p className={`text-[13px] leading-relaxed ${tooMany ? 'text-bad' : 'text-soft'}`}>
+        Tổng {total} LED, mỗi chân nối tiếp {bpp} thanh.
         {hw.pins > hw.bars && ' Số chân nhiều hơn số thanh, đèn sẽ tự giảm.'}
         {tooMany && ` Vượt quá ${maxTotal} LED, hãy giảm bớt.`}
       </p>
-      <Button variant="success" className="mt-3 w-full" disabled={tooMany || !changed} onClick={save}>
-        <Save className="h-4 w-4" />
-        Lưu cài đặt & khởi động lại
+      <Button variant="primary" className="min-h-11 w-full" disabled={tooMany || !changed} onClick={save}>
+        Lưu và khởi động lại đèn
       </Button>
     </Card>
   );

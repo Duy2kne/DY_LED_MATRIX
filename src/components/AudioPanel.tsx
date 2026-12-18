@@ -1,62 +1,81 @@
-import { useEffect, useRef, useState } from 'react';
-import { Activity } from 'lucide-react';
-import type { LedStatus } from '../types';
-import { Card } from './ui';
+import { Cable, Mic, Moon, RotateCcw, Shuffle } from 'lucide-react';
+import type { LedInfo, LedStatus } from '../types';
+import { Button, Card, Hint, Slider } from './ui';
 
-export function AudioPanel({ status }: { status: LedStatus }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [beat, setBeat] = useState(false);
-  const lastBeat = useRef(status.beat);
+type Num = (k: string) => number;
+type Set = (k: string, v: number) => void;
 
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    const w = c.width, h = c.height, n = status.bands.length, bw = w / n;
-    ctx.clearRect(0, 0, w, h);
-    status.bands.forEach((v, i) => {
-      const bh = (Math.max(0, Math.min(100, v)) / 100) * h;
-      ctx.fillStyle = `hsl(${(i * 300) / n}, 85%, 55%)`;
-      ctx.fillRect(i * bw + 2, h - bh, bw - 4, bh);
-    });
-  }, [status.bands]);
+const SRC_ICONS = [Moon, Cable, Mic, Shuffle];
+const SRC_HINTS = ['Không theo nhạc', 'Cắm dây 3.5 mm', 'Nghe âm thanh trong phòng', 'Ưu tiên jack, không có thì dùng micro'];
+const eqFmt = (v: number) => `${(v / 100).toFixed(2)}x`;
 
-  useEffect(() => {
-    if (status.beat !== lastBeat.current) {
-      lastBeat.current = status.beat;
-      setBeat(true);
-      const t = setTimeout(() => setBeat(false), 100);
-      return () => clearTimeout(t);
-    }
-  }, [status.beat]);
-
-  const act = ['Không có (hiệu ứng mặc định)', 'Jack Line-in', 'Micro'][status.act] ?? '-';
-
+export function AudioPanel({ info, status, num, set }: { info: LedInfo; status: LedStatus; num: Num; set: Set }) {
+  const src = num('src');
+  const heard = ['Chưa nghe thấy nhạc', 'Đang nghe từ jack', 'Đang nghe từ micro'][status.act] ?? '';
   return (
-    <Card
-      title="Âm thanh"
-      icon={<Activity className="h-4 w-4" />}
-      right={<span className={`h-3 w-3 rounded-full transition ${beat ? 'bg-rose-500' : 'bg-zinc-700'}`} title="Nhịp" />}
-    >
-      <canvas ref={canvas} width={480} height={130} className="h-32 w-full rounded-xl bg-zinc-950" />
-      {(['L', 'R'] as const).map((ch) => {
-        const v = ch === 'L' ? status.lvL : status.lvR;
-        return (
-          <div key={ch} className="mt-2 flex items-center gap-2 text-xs text-zinc-500">
-            {ch}
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-yellow-400 to-rose-500 transition-[width] duration-100"
-                style={{ width: `${Math.min(100, v)}%` }}
-              />
-            </div>
+    <>
+      <Card title="Nguồn âm thanh">
+        <div className="grid grid-cols-2 gap-2">
+          {info.src.map((name, i) => {
+            const Icon = SRC_ICONS[i] ?? Shuffle;
+            return (
+              <button
+                key={i}
+                type="button"
+                aria-pressed={i === src}
+                onClick={() => set('src', i)}
+                className={`rounded-xl bg-night p-3 text-left text-sm ring-inset ${
+                  i === src ? 'ring-2 ring-coral' : 'ring-1 ring-transparent hover:ring-edge'
+                }`}
+              >
+                <span className="flex items-center gap-2 font-semibold">
+                  <Icon className={`h-4 w-4 shrink-0 ${i === src ? 'text-coral' : 'text-soft'}`} />
+                  {name}
+                </span>
+                <span className="mt-1 block text-[13px] leading-snug text-soft">{SRC_HINTS[i]}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div>
+          <div className="flex h-24 gap-1" aria-hidden>
+            {status.bands.map((v, i) => (
+              <div key={i} className="h-full flex-1 overflow-hidden rounded bg-night">
+                <div
+                  className="h-full origin-bottom bg-soft transition-transform duration-150"
+                  style={{ transform: `scaleY(${Math.max(0.02, Math.min(1, v / 100))})` }}
+                />
+              </div>
+            ))}
           </div>
-        );
-      })}
-      <p className="mt-3 text-xs text-zinc-500">
-        Đang nghe: <span className="text-zinc-300">{act}</span>
-      </p>
-    </Card>
+          <div className="mt-2 flex justify-between text-[13px] text-soft">
+            <span>Trầm</span>
+            <span className="text-ink">{heard}</span>
+            <span>Bổng</span>
+          </div>
+        </div>
+      </Card>
+
+      <Card title="Phản ứng với nhạc">
+        <Slider label="Độ nhạy" value={num('sens')} min={0} max={100} onChange={(v) => set('sens', v)} hint="Cao: tiếng nhỏ cũng nháy. Giảm nếu đèn nháy khi im lặng." />
+        <Slider label="Khuếch đại" value={num('gain')} min={10} max={250} format={(v) => `${v}%`} onChange={(v) => set('gain', v)} hint="Cao: cột đèn lên cao hơn với cùng một âm lượng." />
+        <Slider label="Phản hồi" value={num('fall')} min={1} max={100} onChange={(v) => set('fall', v)} hint="Cao: tắt nhanh theo nhịp. Thấp: rơi xuống mượt." />
+      </Card>
+
+      <Card
+        title="Bass, Mid, Treble"
+        right={
+          <Button className="min-h-10" onClick={() => set('eqreset', 1)}>
+            <RotateCcw className="h-4 w-4" />
+            Đặt lại
+          </Button>
+        }
+      >
+        <Slider label="Bass" value={num('eqB')} min={0} max={300} step={5} format={eqFmt} onChange={(v) => set('eqB', v)} />
+        <Slider label="Mid" value={num('eqM')} min={0} max={300} step={5} format={eqFmt} onChange={(v) => set('eqM', v)} />
+        <Slider label="Treble" value={num('eqT')} min={0} max={300} step={5} format={eqFmt} onChange={(v) => set('eqT', v)} />
+        <Hint>1.00x là giữ nguyên, 0 là bỏ hẳn dải âm đó.</Hint>
+      </Card>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-name: Deploy LED Music Web to GitHub Pages
+name: Deploy DY LED Matrix to GitHub Pages
 
 on:
   push:
